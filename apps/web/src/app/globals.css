@@ -1,0 +1,297 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "./motion.css";
+
+/*
+  Design system do ZeenPanel. Fonte única de cores, fontes, raios e movimento.
+  Telas usam só os nomes semânticos (bg-card, text-muted-foreground, bg-primary...).
+
+  Regras: fundo preto, superfícies em grafite, sem sombra.
+  O roxo é o único destaque da interface: ação principal, item atual e foco.
+  Verde só para ganho (bônus), gostei e quem está online. Medalhas e cores de categoria (data-tone) só no Ranking e nos ícones das Ferramentas. Gráficos usam só --chart-1 a 3, validadas para daltonismo sobre o fundo dos cards. O degradê existe só no banner do perfil, na cor que a pessoa escolher.
+  Tema único, escuro. A variante dark existe apenas porque os componentes shadcn a citam.
+*/
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-tile: var(--tile);
+  --color-success: var(--success);
+  --color-gold: var(--gold);
+  --color-silver: var(--silver);
+  --color-bronze: var(--bronze);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--primary);
+  --color-sidebar-primary-foreground: var(--primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--ring);
+
+  --font-sans: var(--font-montserrat);
+  --font-heading: var(--font-montserrat);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.6);
+}
+
+:root {
+  color-scheme: dark;
+
+  --background: #000000;
+  --foreground: #fafafa;
+  --card: #0f0f0f;
+  --card-foreground: var(--foreground);
+  --popover: #171717;
+  --popover-foreground: var(--foreground);
+  --primary: #8b5cf6;
+  --primary-hover: #a482fa;
+  --primary-foreground: #0a0510;
+  --secondary: #1f1f1f;
+  --secondary-foreground: var(--foreground);
+  --muted: #1a1a1a;
+  --muted-foreground: #9c9c9c;
+  --accent: #262626;
+  --accent-foreground: var(--foreground);
+  --destructive: #ff7b72;
+  --success: #3fb950;
+
+  /* Medalhas do Ranking e cores de categoria e de ferramenta */
+  --gold: #f5c542;
+  --silver: #cbd5e1;
+  --bronze: #d08c56;
+  --tone-violet: #a482fa;
+  --tone-blue: #58a6ff;
+  --tone-orange: #fb923c;
+  --tone-yellow: #facc15;
+  --tone-pink: #f472b6;
+  --tone-cyan: #22d3ee;
+  --tone-uber: #1f63e0;
+
+  /* Gráficos */
+  --chart-1: #8b5cf6;
+  --chart-2: #0ea5b7;
+  --chart-3: #db6b1f;
+
+  --border: #262626;
+  --input: #6b6b6b;
+  --ring: #a482fa;
+  --radius: 0.625rem;
+
+  --sidebar: #111111;
+  --sidebar-foreground: #d6d6d6;
+  --sidebar-accent: #262626;
+  --sidebar-border: #111111;
+
+  /* Peças do mosaico da entrada */
+  --tile: #131313;
+
+  --press-hover-in: var(--motion-hover-in);
+  --press-hover-out: var(--motion-hover-out);
+  --press-dur: var(--motion-press);
+  --press-release: var(--motion-release);
+  --press-scale: var(--motion-press-scale);
+  --press-ease: var(--motion-ease);
+
+  --shake-distance: 6px;
+  --shake-overshoot: 4px;
+  --shake-dur-a: 80ms;
+  --shake-dur-b: 60ms;
+  --shake-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+  html {
+    @apply bg-background font-sans;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  h1,
+  h2 {
+    @apply font-heading text-balance;
+  }
+}
+
+/* Modo leve: ajuste da conta que desliga as animações. */
+[data-light] *,
+[data-light] *::before,
+[data-light] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+}
+
+@layer components {
+  /* Botões: transitions-ds, actions/button-press */
+  .t-press {
+    transition:
+      scale var(--press-release) var(--press-ease),
+      background-color var(--press-hover-out) ease,
+      color var(--press-hover-out) ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .t-press:hover {
+      transition-duration: var(--press-release), var(--press-hover-in), var(--press-hover-in);
+    }
+  }
+  .t-press:active {
+    scale: var(--press-scale);
+    transition-duration: var(--press-dur), var(--press-hover-in), var(--press-hover-in);
+  }
+
+  /* Erro no envio: transitions-ds, inputs/error-shake */
+  .is-shaking {
+    animation: t-input-shake calc(var(--shake-dur-a) * 2 + var(--shake-dur-b) * 2) linear;
+  }
+
+  /* Uma peça fica acesa; as outras acendem em sequência quando a pessoa entra. */
+  .tile {
+    background-color: var(--tile);
+    transition: background-color var(--motion-overlay-enter) var(--motion-ease-swap);
+    transition-delay: calc(var(--i) * 25ms);
+  }
+  .tile[data-lit],
+  body:has([data-entered="true"]) .tile {
+    background-color: var(--primary);
+  }
+
+  /* Resumo no hover: a foto salta e os blocos sobem em sequência quando os dados chegam. */
+  .preview-pop { animation: rank-pop 420ms var(--motion-ease-pop) both; }
+  .preview-stagger > * { animation: rank-row 320ms var(--motion-ease) both; }
+  .preview-stagger > :nth-child(1) { animation-delay: 60ms; }
+  .preview-stagger > :nth-child(2) { animation-delay: 130ms; }
+  .preview-stagger > :nth-child(3) { animation-delay: 200ms; }
+  .preview-stagger > :nth-child(n + 4) { animation-delay: 270ms; }
+
+  /* Catálogo de ferramentas: entra em sequência ao abrir a página, não a cada busca. */
+  .tool-list[data-fresh] > li {
+    animation: rank-row 320ms var(--motion-ease) both;
+    animation-delay: calc(var(--i) * 30ms);
+  }
+
+  /* Financeiro: os blocos sobem em sequência, as colunas crescem da base e a rosca se desenha. */
+  .stagger-in { animation: rank-row 450ms var(--motion-ease) both; animation-delay: calc(var(--i) * 70ms); }
+  .chart-column { transform-origin: bottom; animation: chart-column 600ms var(--motion-ease) both; animation-delay: calc(200ms + var(--i) * 18ms); }
+  .chart-slice { animation: chart-slice 800ms var(--motion-ease) both; animation-delay: calc(250ms + var(--i) * 120ms); }
+  .chart-meter { transform-origin: left; animation: chart-meter 800ms var(--motion-ease) both; animation-delay: 400ms; }
+
+  /* Janela de conversa: sobe da borda de baixo, como a gaveta da transitions-ds. */
+  .chat-window {
+    animation: chat-window-in var(--motion-overlay-enter) var(--motion-ease);
+  }
+
+  /* Ranking: cor da categoria, disponível como text-(--tone) dentro do card. */
+  [data-tone="violet"] { --tone: var(--tone-violet); }
+  [data-tone="blue"] { --tone: var(--tone-blue); }
+  [data-tone="orange"] { --tone: var(--tone-orange); }
+  [data-tone="yellow"] { --tone: var(--tone-yellow); }
+  [data-tone="pink"] { --tone: var(--tone-pink); }
+  [data-tone="cyan"] { --tone: var(--tone-cyan); }
+  [data-tone="uber"] { --tone: var(--tone-uber); }
+  .tone-solid { background-color: var(--tone); color: var(--primary-foreground); }
+  .tone-solid[data-tone="uber"] { color: var(--foreground); }
+  .tone-tile { background-color: color-mix(in oklab, var(--tone) 16%, transparent); color: var(--tone); }
+
+  [data-medal="1"] { --medal: var(--gold); --wait: 260ms; }
+  [data-medal="2"] { --medal: var(--silver); --wait: 130ms; }
+  [data-medal="3"] { --medal: var(--bronze); --wait: 0ms; }
+  .medal { background-color: var(--medal); color: var(--primary-foreground); }
+  .medal-ring { border: 3px solid var(--medal); border-radius: 9999px; }
+  .podium-step {
+    position: relative;
+    overflow: hidden;
+    background-image: linear-gradient(color-mix(in oklab, var(--medal) 30%, var(--card)), color-mix(in oklab, var(--medal) 8%, var(--card)));
+  }
+  [data-medal="1"] .podium-step::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, color-mix(in oklab, var(--gold) 45%, transparent) 50%, transparent 65%);
+    transform: translateX(-100%);
+  }
+
+  /* Entrada do pódio: 3º, 2º, 1º, coroa e depois as linhas. Espera o card aparecer na tela (data-seen). */
+  .rank-step, .rank-person, .rank-pop, .rank-row, .rank-count { animation-fill-mode: both; animation-timing-function: var(--motion-ease); }
+  .rank-step { animation-name: rank-step; animation-duration: 550ms; animation-delay: var(--wait); }
+  .rank-person { animation-name: rank-person; animation-duration: 450ms; animation-timing-function: var(--motion-ease-pop); animation-delay: calc(var(--wait) + 180ms); }
+  .rank-pop { animation-name: rank-pop; animation-duration: 400ms; animation-timing-function: var(--motion-ease-pop); animation-delay: calc(var(--wait) + 380ms); }
+  .rank-row { animation-name: rank-row; animation-duration: var(--motion-list-enter); animation-delay: calc(500ms + var(--i) * 60ms); }
+  .rank-count { display: inline-block; animation-name: rank-row; animation-duration: var(--motion-list-enter); animation-delay: calc(var(--wait) + 280ms); }
+  .rank-crown { animation: rank-crown 3s ease-in-out 1.2s infinite; }
+  [data-seen] [data-medal="1"] .podium-step::after { animation: rank-sheen 900ms ease-in-out 900ms; }
+  .rank-card:not([data-seen]) :is(.rank-step, .rank-person, .rank-pop, .rank-row, .rank-count, .rank-crown) { animation-play-state: paused; }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is(.rank-step, .rank-person, .rank-pop, .rank-row, .rank-count, .rank-crown),
+    [data-seen] [data-medal="1"] .podium-step::after {
+      animation: none;
+    }
+    .tool-list[data-fresh] > li,
+    .stagger-in,
+    .chart-column,
+    .chart-slice,
+    .chart-meter,
+    .preview-pop,
+    .preview-stagger > *,
+    .chat-window {
+      animation: none;
+    }
+    .t-press:active {
+      scale: none;
+    }
+    .is-shaking {
+      animation: none;
+    }
+    .tile {
+      transition: none;
+    }
+  }
+}
+
+@keyframes chart-column { from { transform: scaleY(0); } }
+@keyframes chart-slice { from { stroke-dasharray: 0 100; } }
+@keyframes chart-meter { from { transform: scaleX(0); } }
+@keyframes chat-window-in { from { opacity: 0; transform: translateY(24px); } }
+@keyframes rank-step { from { clip-path: inset(100% 0 0); } to { clip-path: inset(0); } }
+@keyframes rank-person { from { opacity: 0; transform: translateY(20px) scale(0.85); } }
+@keyframes rank-pop { from { opacity: 0; transform: scale(0.3); } }
+@keyframes rank-row { from { opacity: 0; transform: translateY(8px); } }
+@keyframes rank-crown { 50% { transform: translateY(-3px) rotate(-4deg); } }
+@keyframes rank-sheen { to { transform: translateX(100%); } }
+
+@keyframes t-input-shake {
+  0% { transform: translateX(0); animation-timing-function: var(--shake-ease); }
+  28.57% { transform: translateX(var(--shake-distance)); animation-timing-function: var(--shake-ease); }
+  57.14% { transform: translateX(calc(var(--shake-distance) * -1)); animation-timing-function: var(--shake-ease); }
+  78.57% { transform: translateX(var(--shake-overshoot)); animation-timing-function: var(--shake-ease); }
+  100% { transform: translateX(0); }
+}

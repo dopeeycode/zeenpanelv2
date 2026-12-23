@@ -1,0 +1,19 @@
+{
+  "name": "zeenpanel",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm run dev -w api\" \"npm run dev -w web\"",
+    "dev:2": "node scripts/dev-2.mjs",
+    "build": "npm run build -w api && npm run build -w web",
+    "lint": "npm run lint -w web",
+    "typecheck": "npm run typecheck -w api && npm run typecheck -w web",
+    "test": "npm run test -w api",
+    "admin:senha": "npm run admin:senha -w api --"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}
