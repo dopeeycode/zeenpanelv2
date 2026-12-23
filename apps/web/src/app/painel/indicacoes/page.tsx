@@ -39,7 +39,7 @@ function Level({ level, levels, total }: { level: Referrals["level"]; levels: nu
           ? "Você chegou ao último nível."
           : `${level.missing === 1 ? "Falta" : "Faltam"} ${accounts(level.missing)} para o nível ${level.number + 1}.`}
       </p>
-      <ol aria-label="Níveis" className="mt-5 grid grid-cols-4 gap-2 sm:grid-cols-8">
+      <ol aria-label="Níveis" className="mt-5 grid grid-cols-4 gap-2 xl:grid-cols-8">
         {levels.map((from, number) => (
           <li
             key={from}

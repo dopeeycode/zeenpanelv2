@@ -16,7 +16,7 @@ Painel de ferramentas para o dia a dia do usuário, com cadastro só por convite
 - **Skills:** use as de `.agents/skills` em trabalho de interface. Cada pasta tem um `SKILL.md`; leia o que combina com a tarefa.
 - **Textos** da interface em português do Brasil, simples e diretos.
 - **Nada finge ser real.** Número inventado leva aviso na tela ou o selo "Dados de exemplo". Botão sem função não entra; o que ainda não existe aparece como "Em breve".
-- **Fora do ZeenPanel, nem como exemplo:** checkers, BINs, criação de contas em massa, SMS descartável, consulta de CPF e fila que alterna entre contas ou cartões. Os motivos estão em "Decisões".
+- **Fora do ZeenPanel, nem como exemplo:** checkers, BINs, criação de contas em massa, consulta de CPF e fila que alterna entre contas ou cartões. Os motivos estão em "Decisões".
 - **Segredos** ficam em `apps/api/.env`, que não vai para o Git. Nunca copie os valores para outro arquivo.
 
 ## Antes de encerrar uma etapa
@@ -45,6 +45,7 @@ Rode na raiz: `npm run typecheck`, `npm run lint`, `npm test` e `npm run build`.
 - **`cacheComponents` está ligado:** dado que depende da sessão ou da requisição precisa ficar dentro de `<Suspense>`, ou o build falha.
 - **A página anterior continua escondida no DOM** ao navegar. Feche janelas abertas na troca de página e, em testes, filtre pelo que está visível.
 - **Componente de servidor não passa função nem ícone** para componente de cliente. Por isso `tool-icon.tsx` é um arquivo separado, sem `"use client"`.
+- **O menu lateral ocupa 256 px a partir de 768 px:** `md:` não quer dizer que há espaço. Para colunas dentro do painel, use `lg:` ou `@container`. Texto `sr-only` dentro de área com rolagem precisa de um pai `relative`, ou alarga a página inteira.
 - **Os componentes usam Base UI, não Radix:** troque o elemento com `render={...}`, não com `asChild`.
 - **"Port 3000 is in use" não é defeito:** o painel já está aberto. Para uma segunda cópia, `npm run dev:2`.
 - **Na API, imports terminam em `.js`**, mesmo apontando para arquivos `.ts`.

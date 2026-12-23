@@ -43,12 +43,12 @@ async function Shell({ children }: { children: ReactNode }) {
         <SidebarProvider>
           <AppSidebar />
           <SidebarInset>
-            <header className="flex h-16 shrink-0 items-center justify-between gap-4 px-4">
+            <header className="flex h-16 shrink-0 items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4">
               <div className="flex items-center gap-3">
                 <SidebarTrigger />
                 <RideSummary demo={result.user.demo} className="max-lg:hidden" />
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 {result.user.demo ? (
                   <Badge variant="outline">
                     <span className="max-sm:hidden">Dados de exemplo</span>

@@ -1,69 +1,83 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { ExternalLinkIcon } from "lucide-react";
 import { SectionCard } from "@/components/panel/section-card";
-import { findSupplyKind } from "@/lib/supply-kinds";
+import { ProviderIcon } from "@/components/supplies/provider-icon";
+import { Badge } from "@/components/ui/badge";
+import { keysForKind, useSupplies } from "@/lib/supplies";
+import { findSupplyKind, type SupplyProvider } from "@/lib/supply-kinds";
+import { cn } from "@/lib/utils";
 
+function ProviderName({ provider }: { provider: SupplyProvider }) {
+  return (
+    <span className="flex items-center gap-3">
+      <ProviderIcon provider={provider} />
+      <span className="min-w-0">
+        <span className="block font-semibold">{provider.name}</span>
+        <span className="block text-xs font-normal text-muted-foreground">{provider.subtitle}</span>
+      </span>
+    </span>
+  );
+}
+
+const valueStyle = (value: string | null) => cn("whitespace-nowrap tabular-nums", value === null ? "text-muted-foreground" : "font-semibold");
+
+/** Tabela quando cabe; em espaço estreito, um bloco por provedor, sem rolagem lateral. */
 export function SupplyProviders({ slug }: { slug: string }) {
   const kind = findSupplyKind(slug);
+  const { keys } = useSupplies();
   if (!kind) return null;
+  const own = keysForKind(keys, kind.slug);
+  const columns = [...kind.columns, "Seus"];
+  const rows = kind.providers.map((provider) => {
+    const count = own.filter((key) => key.provider === provider.id).length;
+    return { provider, values: [...provider.stats, count > 0 ? String(count) : null] };
+  });
+
   return (
     <SectionCard
       title="Provedores"
-      description="Desempenho medido em toda a plataforma, atualizado ao vivo."
-      action={<span className="text-sm text-muted-foreground">{kind.providers.length} provedores</span>}
+      description="Números ilustrativos, não são medições reais. Só a coluna Seus é sua."
+      action={<Badge variant="outline">Dados de exemplo</Badge>}
     >
-      <div className="-mx-3 overflow-x-auto">
-        <table className="w-full min-w-[600px] text-sm">
+      <div className="@container">
+        <table className="hidden w-full text-sm @2xl:table">
           <thead>
-            <tr className="text-left text-muted-foreground">
-              <th className="px-3 pb-3 font-medium">Provedor</th>
-              {kind.columns.map((col) => (
-                <th key={col.key} className="px-3 pb-3 text-right font-medium">{col.label}</th>
+            <tr className="text-xs text-muted-foreground">
+              <th scope="col" className="pb-3 text-left font-medium">Provedor</th>
+              {columns.map((label) => (
+                <th key={label} scope="col" className="pb-3 pl-4 text-right font-medium whitespace-nowrap">{label}</th>
               ))}
-              <th className="w-10 px-3 pb-3"><span className="sr-only">Ações</span></th>
             </tr>
           </thead>
           <tbody>
-            {kind.providers.map((provider, index) => {
-              const stats = kind.stats[provider.id] ?? {};
-              return (
-                <tr key={provider.id} className="stagger-in border-t border-border" style={{ "--i": index } as CSSProperties}>
-                  <td className="px-3 py-3">
-                    <div className="flex items-center gap-3">
-                      <span className={`grid size-8 shrink-0 place-items-center rounded-full text-xs font-bold text-white ${provider.color}`}>
-                        {provider.letter}
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block truncate font-semibold">{provider.name}</span>
-                        <span className="block text-xs text-muted-foreground">{provider.subtitle}</span>
-                      </span>
-                    </div>
-                  </td>
-                  {kind.columns.map((col) => (
-                    <td key={col.key} className="px-3 py-3 text-right tabular-nums">
-                      {stats[col.key] != null ? (
-                        <span className={typeof stats[col.key] === "string" && String(stats[col.key]).includes("%") ? "text-green-400" : ""}>
-                          {stats[col.key]}
-                        </span>
-                      ) : (
-                        <span className="text-muted-foreground">—</span>
-                      )}
-                    </td>
-                  ))}
-                  <td className="px-3 py-3 text-right">
-                    <span className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground" aria-label={`Abrir ${provider.name}`}>
-                      <ExternalLinkIcon aria-hidden="true" className="size-4" />
-                    </span>
-                  </td>
-                </tr>
-              );
-            })}
+            {rows.map(({ provider, values }, index) => (
+              <tr key={provider.id} className="stagger-in border-t border-border" style={{ "--i": index } as CSSProperties}>
+                <th scope="row" className="py-3 text-left"><ProviderName provider={provider} /></th>
+                {values.map((value, column) => (
+                  <td key={columns[column]} className={cn("py-3 pl-4 text-right", valueStyle(value))}>{value ?? "—"}</td>
+                ))}
+              </tr>
+            ))}
           </tbody>
         </table>
+
+        <ul className="flex flex-col gap-2 @2xl:hidden">
+          {rows.map(({ provider, values }, index) => (
+            <li key={provider.id} className="stagger-in rounded-lg bg-muted p-3" style={{ "--i": index } as CSSProperties}>
+              <ProviderName provider={provider} />
+              <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-border pt-3 @md:grid-cols-3">
+                {values.map((value, column) => columns[column] === "Seus" && value === null ? null : (
+                  <div key={columns[column]}>
+                    <dt className="text-xs text-muted-foreground">{columns[column]}</dt>
+                    <dd className={cn("text-sm", valueStyle(value))}>{value ?? "—"}</dd>
+                  </div>
+                ))}
+              </dl>
+            </li>
+          ))}
+        </ul>
       </div>
-      <p className="mt-2 text-center text-xs text-muted-foreground">Dados de exemplo — plataforma real terá números ao vivo</p>
     </SectionCard>
   );
 }

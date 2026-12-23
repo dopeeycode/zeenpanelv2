@@ -126,7 +126,7 @@ export function ToolCatalog() {
         </section>
       ) : null}
       {list.length > 0 ? (
-        <ul aria-label="Ferramentas" data-fresh={fresh || undefined} className="tool-list grid gap-x-8 gap-y-2 md:grid-cols-2">
+        <ul aria-label="Ferramentas" data-fresh={fresh || undefined} className="tool-list grid gap-x-8 gap-y-2 lg:grid-cols-2">
           {list.map((tool, index) => (
             <li key={tool.slug} style={{ "--i": index } as CSSProperties}>
               <ToolItem tool={tool} usage={usage[tool.slug]} />

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { LoadingCard } from "@/components/panel/loading-card";
 import { SupplyKeys } from "@/components/supplies/supply-keys";
 import { SupplyProviders } from "@/components/supplies/supply-providers";
+import { SupplySummary } from "@/components/supplies/supply-summary";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { findSupplyKind, supplyKinds } from "@/lib/supply-kinds";
 
@@ -28,9 +29,14 @@ async function Content({ params }: Pick<Props, "params">) {
     );
   }
   return (
-    <div className="flex flex-col gap-5">
-      <SupplyKeys slug={tipo} />
-      <SupplyProviders slug={tipo} />
+    <div className="@container">
+      <div className="grid grid-cols-1 items-start gap-5 @4xl:grid-cols-[minmax(0,1fr)_17.5rem]">
+        <div className="flex min-w-0 flex-col gap-5">
+          <SupplyKeys slug={tipo} />
+          <SupplyProviders slug={tipo} />
+        </div>
+        <SupplySummary slug={tipo} />
+      </div>
     </div>
   );
 }

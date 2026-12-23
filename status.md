@@ -4,10 +4,10 @@ Leia este arquivo antes de mexer no projeto e atualize-o a cada etapa: onde para
 
 ## Agora
 
-- **Última entrega:** tela de Consumíveis (23/12/2026).
+- **Última entrega:** revisão visual e responsiva de Consumíveis e ajustes de largura no resto do painel (23/12/2026).
 - **Em andamento:** nada pela metade. O dono manda imagens de referência e cada tela é feita a partir delas.
 - **Funciona de verdade:** login, cadastro por convite, conta, perfil, amizades, mensagens, indicações, ranking, Limpar lista, Gerador de senhas e o controle manual de Consumíveis.
-- **Só parece funcionar:** preços da Uber, totais da "Plataforma" e preço do token são valores de exemplo. A recarga não cobra.
+- **Só parece funcionar:** em Consumíveis, os números dos provedores são de exemplo, nada é verificado e nenhuma ferramenta usa os cadastros. Preços da Uber, totais da "Plataforma" e preço do token são valores de exemplo. A recarga não cobra.
 - **Onde ficam os dados:** contas e mensagens na memória da API (somem ao reiniciar); corridas, pastas, passageiros, consumíveis, usos e preferências no navegador de cada pessoa.
 - **Falta decidir com o dono:** preço do token, quais ferramentas entram, se a Uber terá ligação com a API oficial e se cada corrida terá valor digitado.
 
@@ -61,12 +61,13 @@ Leia este arquivo antes de mexer no projeto e atualize-o a cada etapa: onde para
 
 **Etapa 7: Consumíveis.** Redesenhada em 23/12/2026.
 
-- [x] `/painel/consumiveis`: 4 abas — Proxies, SMS, E-mail e Captcha, cada uma com tabela de provedores e cadastro de chaves
+- [x] `/painel/consumiveis`: 4 abas — Proxies, SMS, E-mail e Captcha, cada uma com provedores (tabela, ou blocos em tela estreita), cadastro e resumo ao lado
 - [x] SMS e E-mail: modal "Nova chave" com provedor, nome e chave de API
-- [x] Proxies: modal "Novo Proxy" com URL, host, porta, tipo (HTTP/SOCKS), pool (Residencial/Móvel/Datacenter/ISP/Anônimo), usuário e senha; sidebar "Qualidade de IP"
+- [x] Proxies: colar a URL preenche o formulário e detecta o provedor pelo host; porta e host são conferidos; "Qualidade de IP" é uma escolha que fica salva
 - [x] Captcha: mesma estrutura de SMS/E-mail, com provedores de resolução
-- [x] Chaves salvas no navegador, com liga/desliga e exclusão
-- [ ] Desconto automático: nenhuma ferramenta consome esses recursos ainda; o uso é digitado
+- [x] Liga/desliga e exclusão. O navegador guarda nome, provedor e, no proxy, host, porta, tipo e pool
+- [ ] Guardar e verificar chaves e senhas: depende do banco e da API
+- [ ] Nenhuma ferramenta usa esses recursos ainda
 
 **Dados de exemplo.** Ligados no ambiente local em 23/12/2026, a pedido do dono, para ver as telas cheias. Aparecem no Ranking, em Indicações, em Mensagens (2 conversas, 2 amigos, 1 pedido) e na Carteira (totais e Recargas) do primeiro usuário de `DEV_ADMIN_USERNAMES`. Para desligar, use `DEMO_DATA=false` em `apps/api/.env` e reinicie.
 
@@ -197,9 +198,15 @@ Cadastro por convite: `localhost:3000/?invitation_code=dopeey123`. Os códigos f
 | 23/12/2026 | `npm run dev:2` usa `127.0.0.1` e a pasta `.next-2` | O Next não aceita dois servidores na mesma pasta, e em `localhost` o login de uma cópia derrubaria o da outra |
 | 23/12/2026 | ~~Página Consumíveis com Mapas, E-mail, IA e Armazenamento~~ | Substituído: o dono não quis opções que não estavam na referência |
 | 23/12/2026 | ~~Página Consumíveis só com E-mail e SMS~~ | Substituído: o dono pediu as 4 abas da referência |
-| 23/12/2026 | Consumíveis com 4 abas: Proxies, SMS, E-mail e Captcha, cada uma com chaves de API e tabela de provedores | Pedido do dono, com base nas telas do HSC. Os provedores mostram dados de exemplo; as chaves ficam no navegador |
+| 23/12/2026 | Consumíveis com 4 abas: Proxies, SMS, E-mail e Captcha, cada uma com chaves de API e tabela de provedores | Pedido do dono, com base nas telas do HSC. Os provedores mostram dados de exemplo |
+| 23/12/2026 | ~~Consumíveis guardam só nome, limite e uso, no navegador~~ | Substituído: limite e uso saíram com o redesenho |
+| 23/12/2026 | Chave de API, usuário e senha de proxy nunca são gravados no navegador; as janelas avisam isso | O navegador não é lugar para segredo. Vão para a API quando houver banco |
+| 23/12/2026 | Saíram de Consumíveis: "validamos a chave ao vivo", "atualizado ao vivo" e o ícone de link sem destino | Prometiam o que não existe |
+| 23/12/2026 | Colunas de Proxies: Sucesso, Latência, Requisições, Risco e Seus | São as da referência; as anteriores tinham sido inventadas. "Seus" conta os cadastros reais |
+| 23/12/2026 | Colunas do painel mudam em `lg` ou por `@container`, não em `md` | O menu lateral deixa só 512 px livres em 768 px, e as telas ficavam espremidas |
 | 23/12/2026 | ~~Proxies e captcha não entram~~ | Substituído: o dono pediu as 4 abas do HSC, incluindo Proxies e Captcha |
-| 23/12/2026 | SMS descartável, rankings de lives e BINs continuam fora | São peças típicas de fraude com cartão e contas falsas. O dono confirmou que lives e BINs eram só referência visual |
+| 23/12/2026 | ~~SMS descartável fica de fora~~ | Substituído: o dono decidiu manter os provedores de SMS da referência |
+| 23/12/2026 | Rankings de lives e BINs continuam fora | São peças típicas de fraude com cartão e contas falsas. O dono confirmou que lives e BINs eram só referência visual |
 | 23/12/2026 | Dados de exemplo vivem na API, atrás de `DEMO_DATA`, e nunca em produção | As telas usam o mesmo caminho dos dados reais; nada inventado fica escrito no front |
 | 23/12/2026 | Selo "Dados de exemplo" no topo do painel | Ninguém confunde número inventado com real |
 
@@ -224,5 +231,6 @@ Cadastro por convite: `localhost:3000/?invitation_code=dopeey123`. Os códigos f
 - Etapa 6: busca, categorias e as 4 ferramentas simples que existiam na época, no navegador; axe sem violações no catálogo e no gerador de senhas; sem rolagem lateral em 375 px no catálogo, no contador e na porcentagem.
 - Página da Uber: salvar, favoritar, pastas, lixeira e abas no navegador; axe sem violações e sem rolagem lateral em 375 px.
 - Financeiro: os quatro períodos, gráficos, animação e exemplos no navegador; axe sem violações e sem rolagem lateral em 375 px.
-- Consumíveis: cadastro com erro e sem erro, editar, pausar, zerar, excluir e aviso no navegador; axe sem violações e sem rolagem lateral em 375 px.
+- Consumíveis: cadastro com e sem erro, URL colada, pausar e excluir no navegador, em 375 px.
+- Largura: 18 páginas do painel sem rolagem lateral em 320, 375, 768, 1024 e 1440 px.
 - Ainda não testado com leitor de tela, nem em Vercel e VPS.

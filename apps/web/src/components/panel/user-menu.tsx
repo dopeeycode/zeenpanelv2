@@ -34,8 +34,8 @@ export function UserMenu({ user }: { user: Pick<User, "name" | "username" | "ava
   }
 
   return (
-    <div className="flex items-center gap-3">
-      <p role="status" className="text-sm text-muted-foreground">
+    <div className="flex items-center">
+      <p role="status" className="text-sm not-empty:mr-3 text-muted-foreground">
         {status === "failed" ? "Não foi possível sair. Tente de novo." : status === "sending" ? "Saindo…" : ""}
       </p>
       <DropdownMenu>

@@ -42,7 +42,7 @@ async function PublicProfile({ params }: Pick<Props, "params">) {
   ];
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid items-start gap-4 md:grid-cols-2">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
         <ProfileCard profile={profile} heading="h1" online={online} contacts={false} />
         <div className="flex flex-col gap-4">
           {relation.self ? (
@@ -66,7 +66,7 @@ async function PublicProfile({ params }: Pick<Props, "params">) {
           ) : null}
         </div>
       </div>
-      <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {numbers.map(({ label, value, unit }) => (
           <div key={label} className="rounded-xl bg-card p-4">
             <dt className="text-xs text-muted-foreground">{label}</dt>

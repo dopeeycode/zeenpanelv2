@@ -5,7 +5,7 @@ export default function SuppliesLayout({ children }: LayoutProps<"/painel/consum
   return (
     <div className="flex flex-col gap-5">
       <PageTitle title="Consumíveis">
-        Painéis de onde seus módulos compram números descartáveis.
+        Proxies e chaves de serviço para as suas ferramentas.
       </PageTitle>
       <SupplyTabs />
       {children}

@@ -108,8 +108,8 @@ export function ProfileEditor({ user }: { user: User }) {
                   <Textarea {...controlProps(bio)} maxLength={300} className="min-h-24" {...bind("bio")} />
                 </FieldShell>
                 <div className="flex flex-col gap-2">
-                  <div className="grid items-start gap-3 sm:grid-cols-[12rem_6rem_minmax(0,1fr)]">
-                    <FieldShell {...country}>
+                  <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-start gap-3 xl:grid-cols-[12rem_6rem_minmax(0,1fr)]">
+                    <FieldShell {...country} className="col-span-full xl:col-span-1">
                       <NativeSelect className="w-full" {...controlProps(country)} {...bind("phoneCountry")}>
                         {countries.map(([code, name]) => (
                           <NativeSelectOption key={code} value={code}>

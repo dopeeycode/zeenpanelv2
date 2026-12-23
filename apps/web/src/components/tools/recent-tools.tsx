@@ -33,7 +33,7 @@ export function RecentTools({ className }: { className?: string }) {
   }
   return (
     <SectionCard className={className} title="Suas ferramentas" action={action}>
-      <ul className="grid gap-2 md:grid-cols-2">
+      <ul className="grid gap-2 lg:grid-cols-2">
         {recent.map((tool) => (
           <li key={tool.slug}>
             <ToolItem tool={tool} usage={usage[tool.slug]} />
