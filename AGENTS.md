@@ -16,7 +16,7 @@ Painel de ferramentas para o dia a dia do usuário, com cadastro só por convite
 - **Skills:** use as de `.agents/skills` em trabalho de interface. Cada pasta tem um `SKILL.md`; leia o que combina com a tarefa.
 - **Textos** da interface em português do Brasil, simples e diretos.
 - **Nada finge ser real.** Número inventado leva aviso na tela ou o selo "Dados de exemplo". Botão sem função não entra; o que ainda não existe aparece como "Em breve".
-- **Fora do ZeenPanel, nem como exemplo:** checkers, BINs, criação de contas em massa, SMS descartável, proxies, consulta de CPF e fila que alterna entre contas ou cartões. Os motivos estão em "Decisões".
+- **Fora do ZeenPanel, nem como exemplo:** checkers, BINs, criação de contas em massa, SMS descartável, consulta de CPF e fila que alterna entre contas ou cartões. Os motivos estão em "Decisões".
 - **Segredos** ficam em `apps/api/.env`, que não vai para o Git. Nunca copie os valores para outro arquivo.
 
 ## Antes de encerrar uma etapa

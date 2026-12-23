@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChartNoAxesColumnIcon, GiftIcon, LayoutDashboardIcon, type LucideIcon, TrophyIcon, WalletIcon, WrenchIcon } from "lucide-react";
+import { BoxesIcon, ChartNoAxesColumnIcon, GiftIcon, LayoutDashboardIcon, type LucideIcon, TrophyIcon, WalletIcon, WrenchIcon } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import {
   Sidebar,
@@ -20,6 +20,7 @@ import { readyTools } from "@/lib/tools";
 const links: { href: string; label: string; icon: LucideIcon; count?: number }[] = [
   { href: "/painel", label: "Dashboard", icon: LayoutDashboardIcon },
   { href: "/painel/ferramentas", label: "Ferramentas", icon: WrenchIcon, count: readyTools.length },
+  { href: "/painel/consumiveis", label: "Consumíveis", icon: BoxesIcon },
   { href: "/painel/carteira", label: "Carteira", icon: WalletIcon },
   { href: "/painel/financeiro", label: "Financeiro", icon: ChartNoAxesColumnIcon },
   { href: "/painel/indicacoes", label: "Indicações", icon: GiftIcon },
