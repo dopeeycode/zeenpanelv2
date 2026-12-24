@@ -7,9 +7,10 @@
   "scripts": {
     "dev": "concurrently -k -n api,web \"npm run dev -w api\" \"npm run dev -w web\"",
     "dev:2": "node scripts/dev-2.mjs",
+    "dev:uber": "npm run dev -w uber",
     "build": "npm run build -w api && npm run build -w web",
     "lint": "npm run lint -w web",
-    "typecheck": "npm run typecheck -w api && npm run typecheck -w web",
+    "typecheck": "npm run typecheck -w api && npm run typecheck -w web && npm run typecheck -w uber",
     "test": "npm run test -w api",
     "admin:senha": "npm run admin:senha -w api --"
   },

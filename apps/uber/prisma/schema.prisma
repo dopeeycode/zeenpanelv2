@@ -1,0 +1,310 @@
+// ==============================================================================
+// PRISMA SCHEMA — INDEX / UBER MANAGE PLATFORM
+// Architecture: Clean / Domain-Driven Architecture (Multi-Tenant)
+// Provider: PostgreSQL (Supabase)
+// ==============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ------------------------------------------------------------------------------
+// ENUMS
+// ------------------------------------------------------------------------------
+
+enum AccountStatus {
+  IDLE
+  CREATING
+  CREATED
+  ACTIVE
+  SUSPENDED
+  ERROR
+}
+
+enum RideStatus {
+  REQUESTING
+  PENDING_DRIVER
+  ACCEPTED
+  ARRIVING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  FAILED
+}
+
+enum PaymentType {
+  CREDIT_CARD
+  DEBIT_CARD
+  UBER_CASH
+  PAYPAL
+}
+
+enum OAuthProvider {
+  UBER
+}
+
+// ------------------------------------------------------------------------------
+// 1. USER (Operador / Administrador / Tenant)
+// ------------------------------------------------------------------------------
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  name         String?
+  passwordHash String?
+  role         String    @default("admin")
+
+  // AdsPower Local API Credentials (Persistência no Banco por Usuário)
+  adspowerUrl       String?   @default("http://127.0.0.1:50325")
+  adspowerApiKey    String?
+  adspowerProfileId String?
+
+  // Telegram MTProto Credentials & Session (Persistência no Banco por Usuário)
+  telegramPhone     String?
+  telegramSession   String?   @db.Text
+  telegramApiId     Int?
+  telegramApiHash   String?
+  telegramBot       String?   @default("store24h_bot")
+  telegramBalance   String?   @default("R$ 0,00")
+  totalSmsReceived  Int       @default(0)
+
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  folders      Folder[]
+  accounts     Account[]
+  auditLogs    AuditLog[]
+
+  @@map("users")
+}
+
+// ------------------------------------------------------------------------------
+// 2. FOLDER (Organização / Pastas de Contas por Usuário)
+// ------------------------------------------------------------------------------
+model Folder {
+  id          String    @id @default(uuid())
+  name        String
+  color       String?
+  description String?
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  accounts    Account[]
+
+  @@index([userId])
+  @@map("folders")
+}
+
+// ------------------------------------------------------------------------------
+// 3. ACCOUNT (Conta Uber Gerenciada no Escopo do Usuário)
+// ------------------------------------------------------------------------------
+model Account {
+  id              String           @id @default(uuid())
+  email           String
+  phone           String?
+  firstName       String?
+  lastName        String?
+  password        String?
+  status          AccountStatus    @default(IDLE)
+  folderId        String?
+  folder          Folder?          @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  userId          String
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  proxy           String?
+  notes           String?
+  lastSyncedAt    DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  oauthCredential OAuthCredential?
+  rides           Ride[]
+  paymentMethods  PaymentMethod[]
+  auditLogs       AuditLog[]
+  contacts        Contact[]
+
+  @@unique([userId, email])
+  @@index([email])
+  @@index([status])
+  @@index([folderId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+// ------------------------------------------------------------------------------
+// 4. OAUTH CREDENTIAL (Tokens da API Oficial — Armazenamento Criptografado)
+// ------------------------------------------------------------------------------
+model OAuthCredential {
+  id                    String        @id @default(uuid())
+  accountId             String        @unique
+  account               Account       @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  provider              OAuthProvider @default(UBER)
+  encryptedAccessToken  String        // Token criptografado na aplicação (AES-256-GCM)
+  encryptedRefreshToken String?       // Refresh token criptografado na aplicação
+  encryptionKeyId       String?       // Identificador da chave de criptografia ativa
+  encryptionIv          String?       // Vetor de inicialização (IV) para AES-GCM
+  tokenType             String        @default("Bearer")
+  expiresAt             DateTime
+  scope                 String?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  @@index([accountId])
+  @@map("oauth_credentials")
+}
+
+// ------------------------------------------------------------------------------
+// 5. PAYMENT METHOD (Métodos de Pagamento Oficiais — Apenas Metadados Permitidos)
+// ------------------------------------------------------------------------------
+model PaymentMethod {
+  id                  String      @id @default(uuid())
+  accountId           String
+  account             Account     @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  uberPaymentMethodId String
+  type                PaymentType @default(CREDIT_CARD)
+  cardBrand           String?
+  cardLastFour        String?     // Apenas os 4 últimos dígitos (sem número completo, sem CVV)
+  isDefault           Boolean     @default(false)
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+
+  @@unique([accountId, uberPaymentMethodId])
+  @@index([accountId])
+  @@map("payment_methods")
+}
+
+// ------------------------------------------------------------------------------
+// 6. RIDE (Corridas Gerenciadas — Desacoplamento de Status & Precisão Decimal)
+// ------------------------------------------------------------------------------
+model Ride {
+  id                 String       @id @default(uuid())
+  accountId          String
+  account            Account      @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  uberRequestId      String?      @unique
+  status             RideStatus   @default(REQUESTING) // Status interno da FSM INDEX
+  providerStatus     String?                           // Status bruto retornado pelo provider (Uber)
+  productId          String?
+  paymentMethodId    String?                           // ID do método de pagamento oficial da Uber selecionado
+  fareId             String?                           // ID da cotação vinculante Upfront Fare utilizada
+  seatCount          Int?                              // Quantidade de assentos solicitados (ex: UberPool / UberX Share)
+  originAddress      String
+  originLat          Float
+  originLng          Float
+  destinationAddress String
+  destinationLat     Float
+  destinationLng     Float
+  fareEstimate       Decimal?     @db.Decimal(10, 2)   // Precisão financeira (Decimal, não Float)
+  currency           String       @default("BRL")
+  driverName         String?                           // Nome do motorista parceiro
+  driverRating       Float?                            // Avaliação do motorista parceiro (ex: 4.95)
+  driverPictureUrl   String?                           // Foto oficial do motorista parceiro
+  vehiclePlate       String?                           // Placa do veículo
+  vehicleModel       String?                           // Modelo do veículo
+  vehicleColor       String?                           // Cor do veículo
+  securityPin        String?                           // PIN de verificação da corrida (ex: 4 dígitos)
+  shareToken         String?                           // Token alfanumérico oficial de compartilhamento da Uber
+  shareUrl           String?                           // URL pública de rastreamento (https://trip.uber.com/<shareToken>)
+  riderName          String?                           // Nome do passageiro (Titular ou Contato)
+  riderPhone         String?                           // Telefone do passageiro
+  isForGuest         Boolean      @default(false)      // Se a corrida é para um terceiro / contato
+  stops              Json?                             // Paradas intermediárias (ex: [{ address, lat, lng }])
+  etaMinutes         Int?
+  requestedAt        DateTime     @default(now())
+  completedAt        DateTime?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  events             RideEvent[]
+
+  @@index([accountId])
+  @@index([status])
+  @@index([providerStatus])
+  @@index([uberRequestId])
+  @@map("rides")
+}
+
+// ------------------------------------------------------------------------------
+// 7. RIDE EVENT (Timeline e Auditoria de Eventos de Corrida)
+// ------------------------------------------------------------------------------
+model RideEvent {
+  id        String     @id @default(uuid())
+  rideId    String
+  ride      Ride       @relation(fields: [rideId], references: [id], onDelete: Cascade)
+  status    RideStatus
+  payload   Json?
+  timestamp DateTime   @default(now())
+
+  @@index([rideId])
+  @@map("ride_events")
+}
+
+// ------------------------------------------------------------------------------
+// 8. WEBHOOK EVENT (Log e Deduplicação de Webhooks da Uber)
+// ------------------------------------------------------------------------------
+model WebhookEvent {
+  id           String    @id @default(uuid())
+  eventId      String?   @unique
+  eventType    String
+  resourceId   String?
+  payload      Json
+  processed    Boolean   @default(false)
+  processedAt  DateTime?
+  errorMessage String?
+  eventTime    DateTime?
+  stale        Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+
+  @@index([eventType])
+  @@index([processed])
+  @@index([resourceId])
+  @@map("webhook_events")
+}
+
+// ------------------------------------------------------------------------------
+// 9. AUDIT LOG (Auditoria Corporativa de Ações e Segurança)
+// ------------------------------------------------------------------------------
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  accountId String?
+  account   Account? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  action    String
+  details   Json?
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([accountId])
+  @@index([action])
+  @@map("audit_logs")
+}
+
+// ------------------------------------------------------------------------------
+// 10. CONTACT (Contatos / Passageiros Vinculados à Conta Uber)
+// ------------------------------------------------------------------------------
+model Contact {
+  id            String   @id @default(uuid())
+  accountId     String
+  account       Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  uberContactId String?  // ID retornado pela Uber (BounceGuest ID)
+  firstName     String?
+  lastName      String?
+  name          String
+  phone         String
+  tag           String?  // ex: "Mãe", "Amigo", "Cliente", "Trabalho"
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([accountId])
+  @@index([uberContactId])
+  @@map("contacts")
+}
+
+

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+storage/
+*.log
+*.txt
+!.env.example
+.agents/
+scratch/

@@ -17,7 +17,7 @@ Painel de ferramentas para o dia a dia do usuário, com cadastro só por convite
 - **Textos** da interface em português do Brasil, simples e diretos.
 - **Nada finge ser real.** Número inventado leva aviso na tela ou o selo "Dados de exemplo". Botão sem função não entra; o que ainda não existe aparece como "Em breve".
 - **Fora do ZeenPanel, nem como exemplo:** checkers, BINs, criação de contas em massa, consulta de CPF e fila que alterna entre contas ou cartões. Os motivos estão em "Decisões".
-- **Segredos** ficam em `apps/api/.env`, que não vai para o Git. Nunca copie os valores para outro arquivo.
+- **Segredos** ficam em `apps/api/.env` e `apps/uber/.env`, que não vão para o Git. Nunca copie os valores para outro arquivo.
 
 ## Antes de encerrar uma etapa
 
@@ -37,6 +37,8 @@ Rode na raiz: `npm run typecheck`, `npm run lint`, `npm test` e `npm run build`.
 
 **Dado guardado na API:** passe pela interface `Store`, em `apps/api/src/store.ts`, para a troca pelo banco não mexer nas rotas.
 
+**Motor Uber (`apps/uber`):** workspace separado com Express + Prisma/PostgreSQL. Tem stack própria (CommonJS, Prisma, Playwright). As telas do frontend Uber ficam em `apps/web`, usando nosso design system, e chamam a API de `apps/uber`. Para rodar: `npm run dev:uber`. Precisa de `.env` com PostgreSQL e credenciais (copie de `.env.example`).
+
 **Animação:** reaproveite as classes de `globals.css` (`stagger-in`, `chart-*`, `rank-*`) e o `CountUp`. Toda animação nova precisa parar com movimento reduzido.
 
 ## Armadilhas já encontradas
@@ -49,3 +51,4 @@ Rode na raiz: `npm run typecheck`, `npm run lint`, `npm test` e `npm run build`.
 - **Os componentes usam Base UI, não Radix:** troque o elemento com `render={...}`, não com `asChild`.
 - **"Port 3000 is in use" não é defeito:** o painel já está aberto. Para uma segunda cópia, `npm run dev:2`.
 - **Na API, imports terminam em `.js`**, mesmo apontando para arquivos `.ts`.
+- **O workspace `apps/uber` usa CommonJS** (não ESM). Prisma gera o client no `node_modules` do monorepo. `npm run db:generate -w uber` precisa rodar antes do typecheck.

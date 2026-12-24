@@ -4,12 +4,12 @@ Leia este arquivo antes de mexer no projeto e atualize-o a cada etapa: onde para
 
 ## Agora
 
-- **Última entrega:** revisão visual e responsiva de Consumíveis e ajustes de largura no resto do painel (23/12/2026).
+- **Última entrega:** integração do backend Uber como workspace `apps/uber` no monorepo (23/12/2026).
 - **Em andamento:** nada pela metade. O dono manda imagens de referência e cada tela é feita a partir delas.
 - **Funciona de verdade:** login, cadastro por convite, conta, perfil, amizades, mensagens, indicações, ranking, Limpar lista, Gerador de senhas e o controle manual de Consumíveis.
 - **Só parece funcionar:** em Consumíveis, os números dos provedores são de exemplo, nada é verificado e nenhuma ferramenta usa os cadastros. Preços da Uber, totais da "Plataforma" e preço do token são valores de exemplo. A recarga não cobra.
-- **Onde ficam os dados:** contas e mensagens na memória da API (somem ao reiniciar); corridas, pastas, passageiros, consumíveis, usos e preferências no navegador de cada pessoa.
-- **Falta decidir com o dono:** preço do token, quais ferramentas entram, se a Uber terá ligação com a API oficial e se cada corrida terá valor digitado.
+- **Onde ficam os dados:** contas e mensagens na memória da API (somem ao reiniciar); corridas, pastas, passageiros, consumíveis, usos e preferências no navegador de cada pessoa. O workspace `apps/uber` guarda dados no PostgreSQL (Supabase).
+- **Falta decidir com o dono:** preço do token, quais ferramentas entram, e quais telas do frontend Uber recriar primeiro no design system do ZeenPanel.
 
 ## Onde estamos
 
@@ -71,14 +71,22 @@ Leia este arquivo antes de mexer no projeto e atualize-o a cada etapa: onde para
 
 **Dados de exemplo.** Ligados no ambiente local em 23/12/2026, a pedido do dono, para ver as telas cheias. Aparecem no Ranking, em Indicações, em Mensagens (2 conversas, 2 amigos, 1 pedido) e na Carteira (totais e Recargas) do primeiro usuário de `DEV_ADMIN_USERNAMES`. Para desligar, use `DEMO_DATA=false` em `apps/api/.env` e reinicie.
 
+**Etapa 8: motor Uber no monorepo.** Iniciada em 23/12/2026.
+
+- [x] Backend Uber copiado para `apps/uber` como workspace npm separado (Express + Prisma/PostgreSQL)
+- [x] Typecheck passa nos 3 workspaces
+- [ ] Recriar as telas do frontend Uber dentro de `apps/web`, usando o design system do ZeenPanel e apontando para a API de `apps/uber`
+- [ ] Telas previstas: Dashboard, Contas, Pastas, Despacho de corridas, Wallet/Cartões, Telegram/SMS, Configurações, Logs
+
 **Próximos passos**
 
-1. Definir o preço real do token e as faixas de bônus, em `apps/api/src/pricing.ts`.
-2. Escolher quais ferramentas o painel vai ter de verdade e trocar as ideias de exemplo.
-3. Banco de dados (PostgreSQL na VPS), antes de convidar pessoas de verdade ou receber pagamentos.
-4. Escolher o provedor de Pix e cripto e ligar o pagamento.
-5. Revisão visual final: passar por todas as telas e mudar o que ainda estiver igual às imagens de referência.
-6. Deploy: front na Vercel, API na VPS.
+1. Recriar as telas do frontend Uber no `apps/web` (uma a uma, como nas etapas anteriores).
+2. Definir o preço real do token e as faixas de bônus, em `apps/api/src/pricing.ts`.
+3. Escolher quais ferramentas o painel vai ter de verdade e trocar as ideias de exemplo.
+4. Banco de dados (PostgreSQL na VPS), antes de convidar pessoas de verdade ou receber pagamentos.
+5. Escolher o provedor de Pix e cripto e ligar o pagamento.
+6. Revisão visual final: passar por todas as telas e mudar o que ainda estiver igual às imagens de referência.
+7. Deploy: front na Vercel, API na VPS.
 
 ## O produto
 
@@ -89,12 +97,15 @@ Painel de ferramentas para ajudar no dia a dia do usuário. A lista final de fer
 | Comando (na raiz) | O que faz |
 |---|---|
 | `npm run dev` | Front em `localhost:3000` e API em `localhost:4000` |
+| `npm run dev:uber` | Motor Uber em porta própria (padrão 3000; mude `PORT` em `apps/uber/.env`) |
 | `npm run dev:2` | Segunda cópia, sem parar a primeira: `http://127.0.0.1:3100` e API na 4100. Tem dados próprios |
 | `npm run admin:senha` | Define usuário e senha do admin de verdade em `apps/api/.env` |
 | `npm test` | Testes da API |
-| `npm run typecheck`, `npm run lint`, `npm run build` | Verificações |
+| `npm run typecheck`, `npm run lint`, `npm run build` | Verificações (typecheck inclui os 3 workspaces) |
 
 Em um clone novo, rode `npm install` e copie `apps/api/.env.example` para `apps/api/.env`. O login fácil de desenvolvimento está nesse arquivo (`DEV_ADMIN_*`).
+
+Para o motor Uber, copie também `apps/uber/.env.example` para `apps/uber/.env` e preencha as credenciais (PostgreSQL, Telegram, Uber OAuth, etc.). Depois rode `npm run db:generate -w uber`.
 
 Cadastro por convite: `localhost:3000/?invitation_code=dopeey123`. Os códigos ficam em `INVITATION_CODES`, no `.env` da API.
 
@@ -129,6 +140,14 @@ Cadastro por convite: `localhost:3000/?invitation_code=dopeey123`. Os códigos f
 - `apps/api/src/demo.ts`: dados de exemplo
 - `apps/api/src/pricing.ts`: preço e bônus dos tokens (valores de exemplo)
 - `apps/api/src/store.ts`: armazenamento em memória, a ser trocado pelo banco
+- `apps/uber/`: motor Uber completo — workspace separado (Express + Prisma/PostgreSQL)
+- `apps/uber/src/orchestrator/signupOrchestrator.ts`: fluxo de criação de conta (telefone → SMS → email → sessão web → wallet)
+- `apps/uber/src/integrations/uber/web/`: Web GraphQL Engine (cotação, despacho, rastreamento, cancelamento)
+- `apps/uber/src/integrations/uber/oauth/`: OAuth 2.0 oficial (AES-256-GCM, state anti-CSRF)
+- `apps/uber/src/integrations/uber/wallet/`: wallet e vinculação de cartão (Braintree CSE + Uber Tokenizer)
+- `apps/uber/src/modules/rides/`: Ride Core — FSM de status, anti-duplicação, auditoria
+- `apps/uber/src/modules/realtime/`: SSE em tempo real com ticket efêmero
+- `apps/uber/prisma/schema.prisma`: 10+ models (User, Account, Folder, Ride, PaymentMethod, etc.)
 
 ## Decisões
 
