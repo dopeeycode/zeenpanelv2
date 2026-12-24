@@ -75,6 +75,7 @@ Leia este arquivo antes de mexer no projeto e atualize-o a cada etapa: onde para
 
 - [x] Backend Uber copiado para `apps/uber` como workspace npm separado (Express + Prisma/PostgreSQL)
 - [x] Typecheck passa nos 3 workspaces
+- [x] Banco PostgreSQL no Supabase free tier, migrations aplicadas (10+ tabelas), conexão testada
 - [ ] Recriar as telas do frontend Uber dentro de `apps/web`, usando o design system do ZeenPanel e apontando para a API de `apps/uber`
 - [ ] Telas previstas: Dashboard, Contas, Pastas, Despacho de corridas, Wallet/Cartões, Telegram/SMS, Configurações, Logs
 
